@@ -1,6 +1,6 @@
-.env
-cache/
 out/
-node_modules/
-broadcast/
-artifacts/
+cache/
+lib/
+.env
+*.log
+.DS_Store

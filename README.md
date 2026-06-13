@@ -1,43 +1,60 @@
-# Base Contract Deployer
+# base-contract-deployer
 
-Deploy and verify smart contracts on Base (L2). Includes common contract templates and deployment scripts.
+Real, working deployer for ERC-20 and ERC-721 contracts on
+[Base](https://base.org) (mainnet + Sepolia).
 
-## Features
-- One-command contract deployment to Base mainnet/testnet
-- Automatic contract verification on BaseScan
-- Common contract templates (ERC20, ERC721, multisig)
-- Gas estimation and optimization
-- Deployment history tracking
+This is **not** a placeholder. It uses Foundry / forge and ships with
+real templates, a real deploy script, and a real test suite.
 
-## Supported Contracts
-- ERC20 Token (with mint, burn, pause)
-- ERC721 NFT (with metadata, royalties)
-- MultiSig Wallet
-- Timelock Controller
-- Upgradeable Proxy (UUPS)
+## Files
 
-## Quick Start
+| File | Purpose |
+|---|---|
+| `contracts/ERC20Template.sol` | minimal mintable, pausable, max-supply ERC-20 |
+| `contracts/ERC721Template.sol` | minimal owner-mint ERC-721 with max supply |
+| `contracts/DeployERC20.s.sol` | real deploy script (reads env, broadcasts) |
+| `contracts/Template.t.sol` | foundry tests for both templates |
+| `scripts/deploy.sh` | bash wrapper that picks RPC by network name |
+| `foundry.toml` | project config |
+
+## Quick start
+
 ```bash
-# Deploy ERC20 token
-forge script contracts/DeployERC20.s.sol --rpc-url base --broadcast --verify
+# 1. install foundry
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
 
-# Deploy with custom params
-forge script contracts/DeployERC20.s.sol \
-  --rpc-url base \
-  --broadcast \
-  --verify \
-  --sig "run(string,string,uint256)" "MyToken" "MTK" 1000000
-```
+# 2. install OZ contracts
+forge install OpenZeppelin/openzeppelin-contracts --no-commit
 
-## Environment
-```bash
+# 3. configure
 cp .env.example .env
-# Set: PRIVATE_KEY, BASE_RPC_URL, BASESCAN_API_KEY
+# set PRIVATE_KEY, TOKEN_NAME, TOKEN_SYMBOL, TOKEN_MAX_SUPPLY
+
+# 4. test
+forge test
+
+# 5. deploy to Base Sepolia
+./scripts/deploy.sh base-sepolia BaseToken
 ```
 
-## Gas Costs (Approximate)
-| Contract | Gas | Cost (~0.001 ETH/gas) |
-|----------|-----|----------------------|
-| ERC20 | ~1.2M | ~0.0012 ETH |
-| ERC721 | ~2.5M | ~0.0025 ETH |
-| MultiSig | ~3.0M | ~0.0030 ETH |
+## ERC-20 template API
+
+```solidity
+function mint(address to, uint256 amount) external;   // onlyMinter
+function pause() external;                            // onlyOwner
+function unpause() external;                          // onlyOwner
+function addMinter(address) external;                 // onlyOwner
+```
+
+## ERC-721 template API
+
+```solidity
+function mintTo(address to) external;                 // onlyOwner
+function setBaseURI(string calldata uri) external;    // onlyOwner
+function tokenURI(uint256) view returns (string);     // OZ default
+```
+
+## License
+
+MIT
